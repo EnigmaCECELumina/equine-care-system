@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equine Care & Barn Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        luxury: {
+                            gold: '#C9A227',
+                            goldLight: '#D4AF37',
+                            goldDark: '#8B7355',
+                            burgundy: '#4A0E1A',
+                            burgundyLight: '#721C24',
+                            charcoal: '#1A1A1A',
+                            black: '#0A0A0A',
+                            ivory: '#F5F0E8',
+                            platinum: '#E5E4E2',
+                            navy: '#1B263B',
+                            cream: '#FFFDD0'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'Cinzel', 'Georgia', 'serif'],
+                        sans: ['Lato', 'Helvetica', 'Arial', 'sans-serif']
+                    },
+                    backgroundImage: {
+                        'luxury-gradient': 'linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 50%, #0A0A0A 100%)',
+                        'gold-gradient': 'linear-gradient(135deg, #C9A227 0%, #D4AF37 50%, #C9A227 100%)',
+                        'burgundy-gradient': 'linear-gradient(135deg, #4A0E1A 0%, #721C24 100%)'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cinzel:wght@400;500;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+            .print-container { 
+                background: white !important; 
+                color: black !important;
+                padding: 20px;
+                border: 2px solid #C9A227;
+            }
+        }
+        .print-only { display: none; }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 50%, #0A0A0A 100%);
+            min-height: 100vh;
+        }
+        
+        /* Luxury scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #C9A227, #8B7355);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #D4AF37, #C9A227);
+        }
+        
+        /* Luxury focus states */
+        *:focus {
+            outline: 3px solid #C9A227;
+            outline-offset: 2px;
+        }
+        
+        /* Large touch targets */
+        button, input, select, textarea {
+            min-height: 44px;
+        }
+        
+        /* Luxury card styling */
+        .luxury-card {
+            background: linear-gradient(145deg, #1A1A1A, #0A0A0A);
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Luxury button styling */
+        .luxury-button {
+            background: linear-gradient(135deg, #C9A227, #8B7355);
+            color: #0A0A0A;
+            border: 1px solid #D4AF37;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(201, 162, 39, 0.3);
+        }
+        
+        .luxury-button:hover {
+            background: linear-gradient(135deg, #D4AF37, #C9A227);
+            box-shadow: 0 4px 20px rgba(201, 162, 39, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        /* Luxury input styling */
+        .luxury-input {
+            background: #1A1A1A;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+            color: #F5F0E8;
+            transition: all 0.3s ease;
+        }
+        
+        .luxury-input:focus {
+            border-color: #C9A227;
+            box-shadow: 0 0 15px rgba(201, 162, 39, 0.2);
+        }
+        
+        /* Luxury typography */
+        .luxury-heading {
+            font-family: 'Playfair Display', serif;
+            color: #C9A227;
+            letter-spacing: 2px;
+        }
+        
+        /* Ornate border effect */
+        .ornate-border {
+            position: relative;
+            border: 1px solid rgba(201, 162, 39, 0.3);
+        }
+        
+        .ornate-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        
+        /* Shimmer effect for gold elements */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        
+        .gold-shimmer {
+            background: linear-gradient(90deg, #C9A227, #D4AF37, #C9A227);
+            background-size: 200% auto;
+            animation: shimmer 3s linear infinite;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Luxury tab styling */
+        .luxury-tab {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .luxury-tab.active {
+            color: #C9A227;
+            border-bottom-color: #C9A227;
+        }
+        
+        .luxury-tab:hover {
+            color: #D4AF37;
+        }
+        
+        /* Emergency contact cards */
+        .emergency-card {
+            background: linear-gradient(145deg, rgba(74, 14, 26, 0.2), rgba(26, 26, 26, 0.8));
+            border: 1px solid rgba(201, 162, 39, 0.2);
+        }
+        
+        /* Modal styling */
+        .luxury-modal {
+            background: linear-gradient(145deg, #1A1A1A, #0A0A0A);
+            border: 2px solid #C9A227;
+            box-shadow: 0 0 50px rgba(201, 162, 39, 0.3);
+        }
+        
+        /* High contrast for accessibility */
+        .high-contrast-text {
+            color: #F5F0E8;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Status indicators */
+        .status-overdue {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(139, 0, 0, 0.3));
+            border-color: #ff6b6b;
+        }
+        
+        .status-normal {
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.1), rgba(26, 26, 26, 0.8));
+            border-color: rgba(201, 162, 39, 0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen transition-colors duration-300">
+    <!-- Top Navigation -->
+    <nav class="bg-gradient-to-r from-luxury-charcoal to-luxury-black border-b-2 border-luxury-gold shadow-2xl sticky top-0 z-50 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <h1 class="text-2xl md:text-3xl font-bold luxury-heading gold-shimmer">🐴 Equine Care System</h1>
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="exportData()" class="luxury-button px-6 py-3 rounded-lg text-sm md:text-base">
+                        📤 Export Data
+                    </button>
+                    <button onclick="document.getElementById('importFile').click()" class="luxury-button px-6 py-3 rounded-lg text-sm md:text-base">
+                        📥 Import Data
+                    </button>
+                    <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                    <button onclick="toggleDarkMode()" class="luxury-button px-6 py-3 rounded-lg text-sm md:text-base">
+                        🌙 Toggle Theme
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <!-- Horse Selection -->
+        <div class="luxury-card p-6 mb-8 no-print ornate-border">
+            <div class="flex flex-col md:flex-row md:items-center gap-6">
+                <div class="flex-1">
+                    <label class="block luxury-heading text-sm font-semibold mb-3 high-contrast-text">Select Horse:</label>
+                    <select id="horseSelector" onchange="switchHorse()" class="w-full p-4 luxury-input rounded-lg text-lg font-serif">
+                        <option value="">-- Select or Add Horse --</option>
+                    </select>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="showAddHorseModal()" class="luxury-button px-8 py-4 rounded-lg">
+                        ➕ Add Horse
+                    </button>
+                    <button onclick="editCurrentHorse()" id="editHorseBtn" class="luxury-button px-8 py-4 rounded-lg hidden">
+                        ✏️ Edit
+                    </button>
+                    <button onclick="deleteCurrentHorse()" id="deleteHorseBtn" class="luxury-button px-8 py-4 rounded-lg hidden" style="background: linear-gradient(135deg, #4A0E1A, #721C24); border-color: #ff6b6b;">
+                        🗑️ Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- No Horse Selected Message -->
+        <div id="noHorseMessage" class="luxury-card p-12 text-center ornate-border">
+            <div class="text-8xl mb-6 gold-shimmer">🐴</div>
+            <h2 class="text-3xl font-bold mb-4 luxury-heading">No Horse Selected</h2>
+            <p class="text-gray-400 mb-8 text-lg">Add a horse to get started with tracking their care.</p>
+            <button onclick="showAddHorseModal()" class="luxury-button px-12 py-4 rounded-lg text-lg">
+                Add Your First Horse
+            </button>
+        </div>
+
+        <!-- Horse Dashboard (Hidden by default) -->
+        <div id="horseDashboard" class="hidden">
+            <!-- Profile Header -->
+            <div class="luxury-card p-8 mb-8 ornate-border">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">📋 Registered Name</h3>
+                        <p id="profileName" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">🏠 Barn Name</h3>
+                        <p id="profileBarnName" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">🎂 Age</h3>
+                        <p id="profileAge" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">🐎 Breed</h3>
+                        <p id="profileBreed" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">🔖 Microchip ID</h3>
+                        <p id="profileMicrochip" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border border-luxury-gold/30">
+                        <h3 class="font-bold luxury-heading text-luxury-gold mb-3">📅 DOB</h3>
+                        <p id="profileDOB" class="text-xl font-serif high-contrast-text">-</p>
+                    </div>
+                </div>
+                
+                <!-- Emergency Contacts -->
+                <div class="mt-8 pt-8 border-t-2 border-luxury-gold/30">
+                    <h3 class="font-bold text-2xl mb-6 luxury-heading gold-shimmer">📞 Emergency Contacts</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="emergency-card p-6 rounded-lg border-2 border-luxury-burgundy/50">
+                            <h4 class="font-bold text-luxury-burgundy mb-3 luxury-heading">🏥 Primary Vet</h4>
+                            <p id="contactPrimaryVet" class="font-semibold high-contrast-text text-lg">-</p>
+                            <a id="contactPrimaryVetPhone" href="" class="text-luxury-gold hover:text-luxury-goldLight underline font-bold text-xl">-</a>
+                        </div>
+                        <div class="emergency-card p-6 rounded-lg border-2 border-luxury-burgundy/50">
+                            <h4 class="font-bold text-luxury-burgundy mb-3 luxury-heading">🚨 Emergency Vet</h4>
+                            <p id="contactEmergencyVet" class="font-semibold high-contrast-text text-lg">-</p>
+                            <a id="contactEmergencyVetPhone" href="" class="text-luxury-gold hover:text-luxury-goldLight underline font-bold text-xl">-</a>
+                        </div>
+                        <div class="emergency-card p-6 rounded-lg border-2 border-luxury-burgundy/50">
+                            <h4 class="font-bold text-luxury-burgundy mb-3 luxury-heading">🔧 Farrier</h4>
+                            <p id="contactFarrier" class="font-semibold high-contrast-text text-lg">-</p>
+                            <a id="contactFarrierPhone" href="" class="text-luxury-gold hover:text-luxury-goldLight underline font-bold text-xl">-</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="luxury-card mb-8 no-print ornate-border">
+                <div class="flex flex-wrap border-b-2 border-luxury-gold/30">
+                    <button onclick="showTab('farrier')" class="luxury-tab flex-1 py-5 px-8 font-semibold text-center hover:bg-luxury-gold/10 transition-colors high-contrast-text" data-tab="farrier">
+                        🐴 Farrier
+                    </button>
+                    <button onclick="showTab('vaccination')" class="luxury-tab flex-1 py-5 px-8 font-semibold text-center hover:bg-luxury-gold/10 transition-colors high-contrast-text" data-tab="vaccination">
+                        💉 Vaccination
+                    </button>
+                    <button onclick="showTab('medical')" class="luxury-tab flex-1 py-5 px-8 font-semibold text-center hover:bg-luxury-gold/10 transition-colors high-contrast-text" data-tab="medical">
+                        🏥 Medical
+                    </button>
+                    <button onclick="showTab('nutrition')" class="luxury-tab flex-1 py-5 px-8 font-semibold text-center hover:bg-luxury-gold/10 transition-colors high-contrast-text" data-tab="nutrition">
+                        🥗 Nutrition
+                    </button>
+                    <button onclick="showTab('exercise')" class="luxury-tab flex-1 py-5 px-8 font-semibold text-center hover:bg-luxury-gold/10 transition-colors high-contrast-text" data-tab="exercise">
+                        🏃 Exercise
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div id="tabContent">
+                <!-- Farrier Tab -->
+                <div id="farrierTab" class="tab-content hidden">
+                    <div class="luxury-card p-8 ornate-border">
+                        <h2 class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">🐴 Farrier Tracker</h2>
+                        
+                        <!-- Add Farrier Record -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Add Farrier Record</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Last Shoeing Date</label>
+                                    <input type="date" id="farrierDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Cycle Interval (weeks)</label>
+                                    <input type="number" id="farrierInterval" value="6" min="4" max="12" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Shoe Setup</label>
+                                    <select id="farrierSetup" class="w-full p-4 luxury-input rounded-lg">
+                                        <option value="Barefoot">Barefoot</option>
+                                        <option value="Fronts">Fronts Only</option>
+                                        <option value="Full Set">Full Set</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="addFarrierRecord()" class="w-full luxury-button p-4 rounded-lg">
+                                        Add Record
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Farrier Records -->
+                        <div id="farrierRecords" class="space-y-4">
+                            <!-- Records will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vaccination Tab -->
+                <div id="vaccinationTab" class="tab-content hidden">
+                    <div class="luxury-card p-8 ornate-border">
+                        <h2 class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">💉 Vaccination & Deworming Log</h2>
+                        
+                        <!-- Add Vaccination Record -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Add Vaccination/Deworming Record</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Date</label>
+                                    <input type="date" id="vaxDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Treatment Name</label>
+                                    <input type="text" id="vaxName" placeholder="e.g., West Nile, Panacur" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Batch #</label>
+                                    <input type="text" id="vaxBatch" placeholder="Batch number" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Next Due Date</label>
+                                    <input type="date" id="vaxNextDue" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div class="md:col-span-2 lg:col-span-4">
+                                    <button onclick="addVaccinationRecord()" class="w-full luxury-button p-4 rounded-lg">
+                                        Add Record
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Vaccination Records -->
+                        <div id="vaccinationRecords" class="space-y-4">
+                            <!-- Records will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Tab -->
+                <div id="medicalTab" class="tab-content hidden">
+                    <div class="luxury-card p-8 ornate-border">
+                        <h2 class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">🏥 Vet & Medical Records</h2>
+                        
+                        <!-- Add Medical Record -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Add Medical Record</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Date</label>
+                                    <input type="date" id="medicalDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Type</label>
+                                    <select id="medicalType" class="w-full p-4 luxury-input rounded-lg">
+                                        <option value="Injury">Injury</option>
+                                        <option value="Illness">Illness</option>
+                                        <option value="Checkup">Checkup</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Description/Notes</label>
+                                <textarea id="medicalNotes" rows="3" placeholder="Describe the injury, illness, or treatment..." class="w-full p-4 luxury-input rounded-lg"></textarea>
+                            </div>
+                            <div class="mb-6">
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Treatment Plan</label>
+                                <textarea id="medicalTreatment" rows="2" placeholder="Prescribed treatment..." class="w-full p-4 luxury-input rounded-lg"></textarea>
+                            </div>
+                            <button onclick="addMedicalRecord()" class="w-full luxury-button p-4 rounded-lg">
+                                Add Record
+                            </button>
+                        </div>
+
+                        <!-- Active Medications -->
+                        <div class="bg-gradient-to-br from-luxury-navy to-luxury-charcoal p-6 rounded-lg mb-8 border-2 border-luxury-gold/30">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">💊 Active Medications</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Medication Name</label>
+                                    <input type="text" id="medName" placeholder="Medication name" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Dosage</label>
+                                    <input type="text" id="medDosage" placeholder="e.g., 500mg" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Frequency</label>
+                                    <div class="flex gap-4 mt-4">
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="medAM" class="mr-3 w-6 h-6 accent-luxury-gold"> AM
+                                        </label>
+                                        <label class="flex items-center">
+                                            <input type="checkbox" id="medPM" class="mr-3 w-6 h-6 accent-luxury-gold"> PM
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">End Date</label>
+                                    <input type="date" id="medEndDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="addMedication()" class="w-full luxury-button p-4 rounded-lg" style="background: linear-gradient(135deg, #1B263B, #1A1A1A); border-color: #C9A227;">
+                                        Add Medication
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="activeMedications" class="space-y-3">
+                                <!-- Medications will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Medical Records -->
+                        <div id="medicalRecords" class="space-y-4">
+                            <!-- Records will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nutrition Tab -->
+                <div id="nutritionTab" class="tab-content hidden">
+                    <div class="luxury-card p-8 ornate-border">
+                        <h2 class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">🥗 Nutrition & Barn Sheet</h2>
+                        
+                        <!-- Feed Schedule -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Feed Schedule</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div>
+                                    <h4 class="font-semibold mb-4 luxury-heading text-luxury-gold">🌅 AM Feeding</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Grain (lbs/scoops)</label>
+                                            <input type="text" id="amGrain" placeholder="e.g., 2 lbs or 3 scoops" class="w-full p-4 luxury-input rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Hay (flakes/type)</label>
+                                            <input type="text" id="amHay" placeholder="e.g., 2 flakes Timothy" class="w-full p-4 luxury-input rounded-lg">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold mb-4 luxury-heading text-luxury-gold">🌙 PM Feeding</h4>
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Grain (lbs/scoops)</label>
+                                            <input type="text" id="pmGrain" placeholder="e.g., 2 lbs or 3 scoops" class="w-full p-4 luxury-input rounded-lg">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Hay (flakes/type)</label>
+                                            <input type="text" id="pmHay" placeholder="e.g., 2 flakes Timothy" class="w-full p-4 luxury-input rounded-lg">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8">
+                                <h4 class="font-semibold mb-4 luxury-heading text-luxury-gold">💊 Supplements</h4>
+                                <div class="flex gap-4 mb-4">
+                                    <input type="text" id="supplementInput" placeholder="Add supplement..." class="flex-1 p-4 luxury-input rounded-lg">
+                                    <button onclick="addSupplement()" class="luxury-button px-8 py-4 rounded-lg">
+                                        Add
+                                    </button>
+                                </div>
+                                <div id="supplementList" class="flex flex-wrap gap-3">
+                                    <!-- Supplements will be populated here -->
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 flex gap-4">
+                                <button onclick="saveNutrition()" class="flex-1 luxury-button p-4 rounded-lg">
+                                    Save Feed Schedule
+                                </button>
+                                <button onclick="generateBarnSheet()" class="flex-1 luxury-button p-4 rounded-lg" style="background: linear-gradient(135deg, #4A0E1A, #721C24); border-color: #C9A227;">
+                                    📄 Generate Barn Sheet
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Exercise Tab -->
+                <div id="exerciseTab" class="tab-content hidden">
+                    <div class="luxury-card p-8 ornate-border">
+                        <h2 class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">🏃 Exercise & Body Condition</h2>
+                        
+                        <!-- Exercise Tracker -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Exercise Log</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Date</label>
+                                    <input type="date" id="exerciseDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Activity Type</label>
+                                    <select id="exerciseType" class="w-full p-4 luxury-input rounded-lg">
+                                        <option value="Trail">Trail Ride</option>
+                                        <option value="Arena">Arena Work</option>
+                                        <option value="Lunging">Lunging</option>
+                                        <option value="Turnout">Turnout</option>
+                                        <option value="Rest">Rest Day</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Duration (mins)</label>
+                                    <input type="number" id="exerciseDuration" placeholder="30" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="addExerciseRecord()" class="w-full luxury-button p-4 rounded-lg">
+                                        Add Exercise
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-6">
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Notes</label>
+                                <textarea id="exerciseNotes" rows="2" placeholder="Any additional notes..." class="w-full p-4 luxury-input rounded-lg"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Weight & BCS Tracker -->
+                        <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg mb-8 border border-luxury-gold/20">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">⚖️ Weight & Body Condition</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Date</label>
+                                    <input type="date" id="weightDate" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Weight (lbs)</label>
+                                    <input type="number" id="weightValue" placeholder="1000" class="w-full p-4 luxury-input rounded-lg">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">BCS (1-9)</label>
+                                    <select id="bcsValue" class="w-full p-4 luxury-input rounded-lg">
+                                        <option value="1">1 - Emaciated</option>
+                                        <option value="2">2 - Very Thin</option>
+                                        <option value="3">3 - Thin</option>
+                                        <option value="4">4 - Moderately Thin</option>
+                                        <option value="5" selected>5 - Ideal</option>
+                                        <option value="6">6 - Moderately Fleshy</option>
+                                        <option value="7">7 - Fleshy</option>
+                                        <option value="8">8 - Fat</option>
+                                        <option value="9">9 - Obese</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-end">
+                                    <button onclick="addWeightRecord()" class="w-full luxury-button p-4 rounded-lg">
+                                        Add Record
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Exercise Records -->
+                        <div class="mb-8">
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Exercise History</h3>
+                            <div id="exerciseRecords" class="space-y-3">
+                                <!-- Records will be populated here -->
+                            </div>
+                        </div>
+
+                        <!-- Weight Trend Table -->
+                        <div>
+                            <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Weight & BCS Trend</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full border-collapse">
+                                    <thead>
+                                        <tr class="bg-gradient-to-r from-luxury-gold to-luxury-goldDark text-luxury-black">
+                                            <th class="p-4 text-left font-serif">Date</th>
+                                            <th class="p-4 text-left font-serif">Weight (lbs)</th>
+                                            <th class="p-4 text-left font-serif">BCS</th>
+                                            <th class="p-4 text-left font-serif">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="weightTable">
+                                        <!-- Weight records will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Add/Edit Horse Modal -->
+    <div id="horseModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50 p-4">
+        <div class="luxury-modal rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <h2 id="modalTitle" class="text-3xl font-bold mb-8 luxury-heading gold-shimmer">Add New Horse</h2>
+                <form id="horseForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Registered Name *</label>
+                            <input type="text" id="formRegisteredName" required class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Barn Name *</label>
+                            <input type="text" id="formBarnName" required class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Date of Birth</label>
+                            <input type="date" id="formDOB" class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Breed</label>
+                            <input type="text" id="formBreed" class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Microchip ID</label>
+                            <input type="text" id="formMicrochip" class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Color</label>
+                            <input type="text" id="formColor" class="w-full p-4 luxury-input rounded-lg">
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 pt-8 border-t-2 border-luxury-gold/30">
+                        <h3 class="font-bold mb-6 luxury-heading text-luxury-gold">Emergency Contacts</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Primary Vet Name</label>
+                                <input type="text" id="formPrimaryVet" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Primary Vet Phone</label>
+                                <input type="tel" id="formPrimaryVetPhone" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Emergency Vet Name</label>
+                                <input type="text" id="formEmergencyVet" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Emergency Vet Phone</label>
+                                <input type="tel" id="formEmergencyVetPhone" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Farrier Name</label>
+                                <input type="text" id="formFarrier" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold mb-3 luxury-heading high-contrast-text">Farrier Phone</label>
+                                <input type="tel" id="formFarrierPhone" class="w-full p-4 luxury-input rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-6 mt-8">
+                        <button type="button" onclick="closeHorseModal()" class="flex-1 bg-gray-700 text-white p-4 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 luxury-button p-4 rounded-lg">
+                            Save Horse
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barn Sheet Modal -->
+    <div id="barnSheetModal" class="fixed inset-0 bg-black bg-opacity-70 hidden items-center justify-center z-50 p-4">
+        <div class="luxury-modal rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto print-container">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8 no-print">
+                    <h2 class="text-3xl font-bold luxury-heading gold-shimmer">📄 Barn Sheet</h2>
+                    <div class="flex gap-4">
+                        <button onclick="window.print()" class="luxury-button px-6 py-3 rounded-lg">
+                            🖨️ Print
+                        </button>
+                        <button onclick="closeBarnSheetModal()" class="bg-gray-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-600 transition-colors">
+                            ✖️ Close
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="barnSheetContent" class="border-4 border-luxury-gold p-8 bg-white text-luxury-black">
+                    <!-- Barn sheet content will be generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Management
+        let horses = JSON.parse(localStorage.getItem('equineHorses')) || [];
+        let currentHorseId = localStorage.getItem('equineCurrentHorse') || null;
+        let darkMode = localStorage.getItem('equineDarkMode') === 'true';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply initial theme
+            applyTheme();
+            loadHorseSelector();
+            if (currentHorseId) {
+                document.getElementById('horseSelector').value = currentHorseId;
+                switchHorse();
+            }
+            showTab('farrier');
+        });
+
+        function applyTheme() {
+            if (darkMode) {
+                document.body.style.background = 'linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 50%, #0A0A0A 100%)';
+                document.body.style.color = '#F5F0E8';
+            } else {
+                document.body.style.background = '#F5F0E8';
+                document.body.style.color = '#1A1A1A';
+            }
+        }
+
+        // Dark Mode Toggle (switches between luxury dark and light)
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            applyTheme();
+            localStorage.setItem('equineDarkMode', darkMode);
+        }
+
+        // Horse Management
+        function loadHorseSelector() {
+            const selector = document.getElementById('horseSelector');
+            selector.innerHTML = '<option value="">-- Select or Add Horse --</option>';
+            horses.forEach(horse => {
+                selector.innerHTML += `<option value="${horse.id}">${horse.barnName} (${horse.registeredName})</option>`;
+            });
+        }
+
+        function switchHorse() {
+            const selector = document.getElementById('horseSelector');
+            currentHorseId = selector.value;
+            localStorage.setItem('equineCurrentHorse', currentHorseId);
+            
+            const noHorseMsg = document.getElementById('noHorseMessage');
+            const dashboard = document.getElementById('horseDashboard');
+            const editBtn = document.getElementById('editHorseBtn');
+            const deleteBtn = document.getElementById('deleteHorseBtn');
+            
+            if (currentHorseId) {
+                noHorseMsg.classList.add('hidden');
+                dashboard.classList.remove('hidden');
+                editBtn.classList.remove('hidden');
+                deleteBtn.classList.remove('hidden');
+                loadHorseData();
+            } else {
+                noHorseMsg.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+                editBtn.classList.add('hidden');
+                deleteBtn.classList.add('hidden');
+            }
+        }
+
+        function loadHorseData() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            // Profile Header
+            document.getElementById('profileName').textContent = horse.registeredName || '-';
+            document.getElementById('profileBarnName').textContent = horse.barnName || '-';
+            document.getElementById('profileBreed').textContent = horse.breed || '-';
+            document.getElementById('profileMicrochip').textContent = horse.microchipId || '-';
+            document.getElementById('profileDOB').textContent = horse.dob ? formatDate(horse.dob) : '-';
+            document.getElementById('profileAge').textContent = horse.dob ? calculateAge(horse.dob) : '-';
+
+            // Emergency Contacts
+            document.getElementById('contactPrimaryVet').textContent = horse.primaryVet || '-';
+            document.getElementById('contactPrimaryVetPhone').textContent = horse.primaryVetPhone ? horse.primaryVetPhone : '';
+            document.getElementById('contactPrimaryVetPhone').href = horse.primaryVetPhone ? `tel:${horse.primaryVetPhone}` : '#';
+            
+            document.getElementById('contactEmergencyVet').textContent = horse.emergencyVet || '-';
+            document.getElementById('contactEmergencyVetPhone').textContent = horse.emergencyVetPhone ? horse.emergencyVetPhone : '';
+            document.getElementById('contactEmergencyVetPhone').href = horse.emergencyVetPhone ? `tel:${horse.emergencyVetPhone}` : '#';
+            
+            document.getElementById('contactFarrier').textContent = horse.farrier || '-';
+            document.getElementById('contactFarrierPhone').textContent = horse.farrierPhone ? horse.farrierPhone : '';
+            document.getElementById('contactFarrierPhone').href = horse.farrierPhone ? `tel:${horse.farrierPhone}` : '#';
+
+            // Load module data
+            loadFarrierRecords();
+            loadVaccinationRecords();
+            loadMedicalRecords();
+            loadMedications();
+            loadNutrition();
+            loadExerciseRecords();
+            loadWeightRecords();
+        }
+
+        function showAddHorseModal() {
+            document.getElementById('modalTitle').textContent = 'Add New Horse';
+            document.getElementById('horseForm').reset();
+            document.getElementById('horseModal').classList.remove('hidden');
+            document.getElementById('horseModal').classList.add('flex');
+        }
+
+        function editCurrentHorse() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            document.getElementById('modalTitle').textContent = 'Edit Horse';
+            document.getElementById('formRegisteredName').value = horse.registeredName || '';
+            document.getElementById('formBarnName').value = horse.barnName || '';
+            document.getElementById('formDOB').value = horse.dob || '';
+            document.getElementById('formBreed').value = horse.breed || '';
+            document.getElementById('formMicrochip').value = horse.microchipId || '';
+            document.getElementById('formColor').value = horse.color || '';
+            document.getElementById('formPrimaryVet').value = horse.primaryVet || '';
+            document.getElementById('formPrimaryVetPhone').value = horse.primaryVetPhone || '';
+            document.getElementById('formEmergencyVet').value = horse.emergencyVet || '';
+            document.getElementById('formEmergencyVetPhone').value = horse.emergencyVetPhone || '';
+            document.getElementById('formFarrier').value = horse.farrier || '';
+            document.getElementById('formFarrierPhone').value = horse.farrierPhone || '';
+
+            document.getElementById('horseModal').classList.remove('hidden');
+            document.getElementById('horseModal').classList.add('flex');
+        }
+
+        function closeHorseModal() {
+            document.getElementById('horseModal').classList.add('hidden');
+            document.getElementById('horseModal').classList.remove('flex');
+        }
+
+        document.getElementById('horseForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const horseData = {
+                id: currentHorseId || Date.now().toString(),
+                registeredName: document.getElementById('formRegisteredName').value,
+                barnName: document.getElementById('formBarnName').value,
+                dob: document.getElementById('formDOB').value,
+                breed: document.getElementById('formBreed').value,
+                microchipId: document.getElementById('formMicrochip').value,
+                color: document.getElementById('formColor').value,
+                primaryVet: document.getElementById('formPrimaryVet').value,
+                primaryVetPhone: document.getElementById('formPrimaryVetPhone').value,
+                emergencyVet: document.getElementById('formEmergencyVet').value,
+                emergencyVetPhone: document.getElementById('formEmergencyVetPhone').value,
+                farrier: document.getElementById('formFarrier').value,
+                farrierPhone: document.getElementById('formFarrierPhone').value,
+                // Initialize empty arrays for modules
+                farrierRecords: [],
+                vaccinationRecords: [],
+                medicalRecords: [],
+                medications: [],
+                nutrition: { amGrain: '', amHay: '', pmGrain: '', pmHay: '', supplements: [] },
+                exerciseRecords: [],
+                weightRecords: []
+            };
+
+            const existingIndex = horses.findIndex(h => h.id === horseData.id);
+            if (existingIndex >= 0) {
+                // Preserve existing module data
+                horseData.farrierRecords = horses[existingIndex].farrierRecords || [];
+                horseData.vaccinationRecords = horses[existingIndex].vaccinationRecords || [];
+                horseData.medicalRecords = horses[existingIndex].medicalRecords || [];
+                horseData.medications = horses[existingIndex].medications || [];
+                horseData.nutrition = horses[existingIndex].nutrition || horseData.nutrition;
+                horseData.exerciseRecords = horses[existingIndex].exerciseRecords || [];
+                horseData.weightRecords = horses[existingIndex].weightRecords || [];
+                horses[existingIndex] = horseData;
+            } else {
+                horses.push(horseData);
+                currentHorseId = horseData.id;
+            }
+
+            saveData();
+            closeHorseModal();
+            loadHorseSelector();
+            document.getElementById('horseSelector').value = currentHorseId;
+            switchHorse();
+        });
+
+        function deleteCurrentHorse() {
+            if (!currentHorseId) return;
+            if (confirm('Are you sure you want to delete this horse and all their records?')) {
+                horses = horses.filter(h => h.id !== currentHorseId);
+                currentHorseId = null;
+                localStorage.removeItem('equineCurrentHorse');
+                saveData();
+                loadHorseSelector();
+                switchHorse();
+            }
+        }
+
+        // Tab Management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.luxury-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+        }
+
+        // Farrier Module
+        function addFarrierRecord() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const record = {
+                id: Date.now().toString(),
+                date: document.getElementById('farrierDate').value,
+                interval: parseInt(document.getElementById('farrierInterval').value),
+                setup: document.getElementById('farrierSetup').value
+            };
+
+            // Calculate next due date
+            if (record.date) {
+                const nextDue = new Date(record.date);
+                nextDue.setDate(nextDue.getDate() + (record.interval * 7));
+                record.nextDue = nextDue.toISOString().split('T')[0];
+            }
+
+            horse.farrierRecords.push(record);
+            saveData();
+            loadFarrierRecords();
+            
+            // Clear form
+            document.getElementById('farrierDate').value = '';
+            document.getElementById('farrierInterval').value = '6';
+        }
+
+        function loadFarrierRecords() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('farrierRecords');
+            container.innerHTML = '';
+
+            horse.farrierRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(record => {
+                const isOverdue = record.nextDue && new Date(record.nextDue) < new Date();
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border-2 ${isOverdue ? 'status-overdue' : 'status-normal'}">
+                        <div class="flex justify-between items-start flex-wrap gap-4">
+                            <div>
+                                <p class="font-bold luxury-heading text-luxury-gold text-lg">${formatDate(record.date)}</p>
+                                <p class="text-sm high-contrast-text">Setup: ${record.setup}</p>
+                                <p class="text-sm high-contrast-text">Interval: ${record.interval} weeks</p>
+                                <p class="text-sm ${isOverdue ? 'text-red-400 font-bold' : 'text-luxury-gold'}">
+                                    Next Due: ${record.nextDue ? formatDate(record.nextDue) : 'N/A'}
+                                    ${isOverdue ? '⚠️ OVERDUE' : ''}
+                                </p>
+                            </div>
+                            <button onclick="deleteFarrierRecord('${record.id}')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteFarrierRecord(id) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.farrierRecords = horse.farrierRecords.filter(r => r.id !== id);
+            saveData();
+            loadFarrierRecords();
+        }
+
+        // Vaccination Module
+        function addVaccinationRecord() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const record = {
+                id: Date.now().toString(),
+                date: document.getElementById('vaxDate').value,
+                name: document.getElementById('vaxName').value,
+                batch: document.getElementById('vaxBatch').value,
+                nextDue: document.getElementById('vaxNextDue').value
+            };
+
+            horse.vaccinationRecords.push(record);
+            saveData();
+            loadVaccinationRecords();
+            
+            // Clear form
+            document.getElementById('vaxDate').value = '';
+            document.getElementById('vaxName').value = '';
+            document.getElementById('vaxBatch').value = '';
+            document.getElementById('vaxNextDue').value = '';
+        }
+
+        function loadVaccinationRecords() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('vaccinationRecords');
+            container.innerHTML = '';
+
+            horse.vaccinationRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(record => {
+                const isOverdue = record.nextDue && new Date(record.nextDue) < new Date();
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border-2 ${isOverdue ? 'status-overdue' : 'status-normal'}">
+                        <div class="flex justify-between items-start flex-wrap gap-4">
+                            <div>
+                                <p class="font-bold luxury-heading text-luxury-gold text-lg">${record.name}</p>
+                                <p class="text-sm high-contrast-text">Date: ${formatDate(record.date)}</p>
+                                <p class="text-sm high-contrast-text">Batch #: ${record.batch || 'N/A'}</p>
+                                <p class="text-sm ${isOverdue ? 'text-red-400 font-bold' : 'text-luxury-gold'}">
+                                    Next Due: ${record.nextDue ? formatDate(record.nextDue) : 'N/A'}
+                                    ${isOverdue ? '⚠️ OVERDUE' : ''}
+                                </p>
+                            </div>
+                            <button onclick="deleteVaccinationRecord('${record.id}')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteVaccinationRecord(id) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.vaccinationRecords = horse.vaccinationRecords.filter(r => r.id !== id);
+            saveData();
+            loadVaccinationRecords();
+        }
+
+        // Medical Module
+        function addMedicalRecord() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const record = {
+                id: Date.now().toString(),
+                date: document.getElementById('medicalDate').value,
+                type: document.getElementById('medicalType').value,
+                notes: document.getElementById('medicalNotes').value,
+                treatment: document.getElementById('medicalTreatment').value
+            };
+
+            horse.medicalRecords.push(record);
+            saveData();
+            loadMedicalRecords();
+            
+            // Clear form
+            document.getElementById('medicalDate').value = '';
+            document.getElementById('medicalType').value = 'Injury';
+            document.getElementById('medicalNotes').value = '';
+            document.getElementById('medicalTreatment').value = '';
+        }
+
+        function loadMedicalRecords() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('medicalRecords');
+            container.innerHTML = '';
+
+            horse.medicalRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(record => {
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-6 rounded-lg border-2 border-luxury-gold/30">
+                        <div class="flex justify-between items-start flex-wrap gap-4">
+                            <div>
+                                <p class="font-bold luxury-heading text-luxury-gold text-lg">${record.type} - ${formatDate(record.date)}</p>
+                                <p class="text-sm high-contrast-text">${record.notes}</p>
+                                <p class="text-sm italic high-contrast-text">Treatment: ${record.treatment}</p>
+                            </div>
+                            <button onclick="deleteMedicalRecord('${record.id}')" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteMedicalRecord(id) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.medicalRecords = horse.medicalRecords.filter(r => r.id !== id);
+            saveData();
+            loadMedicalRecords();
+        }
+
+        function addMedication() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const medication = {
+                id: Date.now().toString(),
+                name: document.getElementById('medName').value,
+                dosage: document.getElementById('medDosage').value,
+                am: document.getElementById('medAM').checked,
+                pm: document.getElementById('medPM').checked,
+                endDate: document.getElementById('medEndDate').value
+            };
+
+            horse.medications.push(medication);
+            saveData();
+            loadMedications();
+            
+            // Clear form
+            document.getElementById('medName').value = '';
+            document.getElementById('medDosage').value = '';
+            document.getElementById('medAM').checked = false;
+            document.getElementById('medPM').checked = false;
+            document.getElementById('medEndDate').value = '';
+        }
+
+        function loadMedications() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('activeMedications');
+            container.innerHTML = '';
+
+            horse.medications.forEach(med => {
+                const isExpired = med.endDate && new Date(med.endDate) < new Date();
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br from-luxury-navy to-luxury-charcoal p-4 rounded-lg border-2 ${isExpired ? 'border-red-500' : 'border-luxury-gold/30'}">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="font-bold luxury-heading text-luxury-gold">${med.name} - ${med.dosage}</p>
+                                <p class="text-sm high-contrast-text">${med.am ? '☀️ AM' : ''} ${med.pm ? '🌙 PM' : ''}</p>
+                                <p class="text-sm ${isExpired ? 'text-red-400 font-bold' : 'text-luxury-gold'}">
+                                    Until: ${med.endDate ? formatDate(med.endDate) : 'Ongoing'}
+                                    ${isExpired ? '⚠️ EXPIRED' : ''}
+                                </p>
+                            </div>
+                            <button onclick="deleteMedication('${med.id}')" class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteMedication(id) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.medications = horse.medications.filter(m => m.id !== id);
+            saveData();
+            loadMedications();
+        }
+
+        // Nutrition Module
+        function addSupplement() {
+            const input = document.getElementById('supplementInput');
+            if (!input.value.trim()) return;
+
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            if (!horse.nutrition.supplements) {
+                horse.nutrition.supplements = [];
+            }
+            horse.nutrition.supplements.push(input.value.trim());
+            saveData();
+            loadSupplements();
+            input.value = '';
+        }
+
+        function loadSupplements() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('supplementList');
+            container.innerHTML = '';
+
+            (horse.nutrition.supplements || []).forEach((supp, index) => {
+                container.innerHTML += `
+                    <span class="bg-gradient-to-br from-luxury-gold to-luxury-goldDark text-luxury-black px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-3 border border-luxury-gold">
+                        ${supp}
+                        <button onclick="removeSupplement(${index})" class="text-luxury-black hover:text-luxury-charcoal font-bold">✖</button>
+                    </span>
+                `;
+            });
+        }
+
+        function removeSupplement(index) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.nutrition.supplements.splice(index, 1);
+            saveData();
+            loadSupplements();
+        }
+
+        function saveNutrition() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            horse.nutrition = {
+                amGrain: document.getElementById('amGrain').value,
+                amHay: document.getElementById('amHay').value,
+                pmGrain: document.getElementById('pmGrain').value,
+                pmHay: document.getElementById('pmHay').value,
+                supplements: horse.nutrition.supplements || []
+            };
+
+            saveData();
+            alert('Feed schedule saved!');
+        }
+
+        function loadNutrition() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const nutrition = horse.nutrition || {};
+            document.getElementById('amGrain').value = nutrition.amGrain || '';
+            document.getElementById('amHay').value = nutrition.amHay || '';
+            document.getElementById('pmGrain').value = nutrition.pmGrain || '';
+            document.getElementById('pmHay').value = nutrition.pmHay || '';
+            loadSupplements();
+        }
+
+        function generateBarnSheet() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const nutrition = horse.nutrition || {};
+            const content = document.getElementById('barnSheetContent');
+            
+            content.innerHTML = `
+                <div class="text-center mb-6">
+                    <h1 class="text-3xl font-bold">🐴 Barn Sheet</h1>
+                    <h2 class="text-2xl">${horse.barnName} (${horse.registeredName})</h2>
+                    <p class="text-lg">${horse.breed || ''} ${horse.color ? `• ${horse.color}` : ''}</p>
+                </div>
+                
+                <div class="mb-6 p-4 bg-gray-100 border-2 border-gray-300 rounded">
+                    <h3 class="font-bold text-xl mb-3">📞 Emergency Contacts</h3>
+                    <p><strong>Primary Vet:</strong> ${horse.primaryVet || 'N/A'} ${horse.primaryVetPhone ? `(${horse.primaryVetPhone})` : ''}</p>
+                    <p><strong>Emergency Vet:</strong> ${horse.emergencyVet || 'N/A'} ${horse.emergencyVetPhone ? `(${horse.emergencyVetPhone})` : ''}</p>
+                    <p><strong>Farrier:</strong> ${horse.farrier || 'N/A'} ${horse.farrierPhone ? `(${horse.farrierPhone})` : ''}</p>
+                </div>
+                
+                <div class="mb-6 p-4 bg-gray-100 border-2 border-gray-300 rounded">
+                    <h3 class="font-bold text-xl mb-3">🥗 Feeding Schedule</h3>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-bold">🌅 AM</h4>
+                            <p>Grain: ${nutrition.amGrain || 'N/A'}</p>
+                            <p>Hay: ${nutrition.amHay || 'N/A'}</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold">🌙 PM</h4>
+                            <p>Grain: ${nutrition.pmGrain || 'N/A'}</p>
+                            <p>Hay: ${nutrition.pmHay || 'N/A'}</p>
+                        </div>
+                    </div>
+                    ${nutrition.supplements && nutrition.supplements.length > 0 ? `
+                        <div class="mt-3">
+                            <h4 class="font-bold">💊 Supplements:</h4>
+                            <p>${nutrition.supplements.join(', ')}</p>
+                        </div>
+                    ` : ''}
+                </div>
+                
+                <div class="mb-6 p-4 bg-gray-100 border-2 border-gray-300 rounded">
+                    <h3 class="font-bold text-xl mb-3">💊 Active Medications</h3>
+                    ${horse.medications && horse.medications.length > 0 ? 
+                        horse.medications.map(med => `
+                            <p class="mb-1">
+                                <strong>${med.name}</strong> - ${med.dosage} 
+                                ${med.am ? '[AM]' : ''} ${med.pm ? '[PM]' : ''}
+                                ${med.endDate ? `(Until ${formatDate(med.endDate)})` : ''}
+                            </p>
+                        `).join('') : 
+                        '<p>No active medications</p>'
+                    }
+                </div>
+                
+                <div class="p-4 bg-gray-100 border-2 border-gray-300 rounded">
+                    <h3 class="font-bold text-xl mb-3">📝 Notes</h3>
+                    <div class="h-32 border-2 border-dashed border-gray-400"></div>
+                </div>
+                
+                <div class="mt-6 text-center text-sm text-gray-600">
+                    <p>Generated on ${new Date().toLocaleDateString()}</p>
+                </div>
+            `;
+
+            document.getElementById('barnSheetModal').classList.remove('hidden');
+            document.getElementById('barnSheetModal').classList.add('flex');
+        }
+
+        function closeBarnSheetModal() {
+            document.getElementById('barnSheetModal').classList.add('hidden');
+            document.getElementById('barnSheetModal').classList.remove('flex');
+        }
+
+        // Exercise Module
+        function addExerciseRecord() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const record = {
+                id: Date.now().toString(),
+                date: document.getElementById('exerciseDate').value,
+                type: document.getElementById('exerciseType').value,
+                duration: document.getElementById('exerciseDuration').value,
+                notes: document.getElementById('exerciseNotes').value
+            };
+
+            horse.exerciseRecords.push(record);
+            saveData();
+            loadExerciseRecords();
+            
+            // Clear form
+            document.getElementById('exerciseDate').value = '';
+            document.getElementById('exerciseType').value = 'Trail';
+            document.getElementById('exerciseDuration').value = '';
+            document.getElementById('exerciseNotes').value = '';
+        }
+
+        function loadExerciseRecords() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('exerciseRecords');
+            container.innerHTML = '';
+
+            horse.exerciseRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).forEach(record => {
+                container.innerHTML += `
+                    <div class="bg-gradient-to-br from-luxury-charcoal to-luxury-black p-4 rounded-lg border-2 border-luxury-gold/30">
+                        <div class="flex justify-between items-center flex-wrap gap-4">
+                            <div>
+                                <p class="font-bold luxury-heading text-luxury-gold">${record.type} - ${formatDate(record.date)}</p>
+                                <p class="text-sm high-contrast-text">${record.duration ? record.duration + ' mins' : ''} ${record.notes ? '- ' + record.notes : ''}</p>
+                            </div>
+                            <button onclick="deleteExerciseRecord('${record.id}')" class="bg-red-600 text-white px-3 py-2 rounded-lg hover:bg-red-700 transition-colors">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function deleteExerciseRecord(id) {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+            horse.exerciseRecords = horse.exerciseRecords.filter(r => r.id !== id);
+            saveData();
+            loadExerciseRecords();
+        }
+
+        // Weight Module
+        function addWeightRecord() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const record = {
+                id: Date.now().toString(),
+                date: document.getElementById('weightDate').value,
+                weight: document.getElementById('weightValue').value,
+                bcs: document.getElementById('bcsValue').value
+            };
+
+            horse.weightRecords.push(record);
+            saveData();
+            loadWeightRecords();
+            
+            // Clear form
+            document.getElementById('weightDate').value = '';
+            document.getElementById('weightValue').value = '';
+            document.getElementById('bcsValue').value = '5';
+        }
+
+        function loadWeightRecords() {
+            const horse = horses.find(h => h.id === currentHorseId);
+            if (!horse) return;
+
+            const container = document.getElementById('weightTable');
+            container.innerHTML = '';
+
+            horse.weightRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(record => {
+                let status = 'Normal';
+                let statusColor = 'text-green-600';
+                
+                if (record.bcs < 4) {
+                    status = 'Underweight';
+                    statusColor = 'text-orange-600';
+                } else if (record.bcs > 6) {
+                    status = 'Overweight';
+                    statusColor = 'text-red-600';
+                }
+
+                container.innerHTML += `
+                    <tr class="border-b border-luxury-gold/30">
+                        <td class="p-4 high-contrast-text font-serif">${formatDate(record.date)}</td>
+                        <td class="p-4 high-contrast-text font-serif">${record.weight || 'N/A'}</td>
+                        <td class="p-4 high-contrast-text font-serif">${record.bcs}/9</td>
+                        <td class="p-4 ${statusColor} font-semibold font-serif">${status}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Utility Functions
+        function saveData() {
+            localStorage.setItem('equineHorses', JSON.stringify(horses));
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        function calculateAge(dobStr) {
+            if (!dobStr) return 'N/A';
+            const dob = new Date(dobStr);
+            const today = new Date();
+            let age = today.getFullYear() - dob.getFullYear();
+            const monthDiff = today.getMonth() - dob.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                age--;
+            }
+            
+            return age + ' years old';
+        }
+
+        // Export/Import Functions
+        function exportData() {
+            const data = {
+                horses: horses,
+                currentHorseId: currentHorseId,
+                darkMode: darkMode,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `equine-care-backup-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.horses && Array.isArray(data.horses)) {
+                        horses = data.horses;
+                        currentHorseId = data.currentHorseId || null;
+                        darkMode = data.darkMode || false;
+                        
+                        saveData();
+                        localStorage.setItem('equineCurrentHorse', currentHorseId);
+                        localStorage.setItem('equineDarkMode', darkMode);
+                        
+                        // Update UI
+                        if (darkMode) {
+                            document.documentElement.classList.add('dark');
+                        } else {
+                            document.documentElement.classList.remove('dark');
+                        }
+                        
+                        loadHorseSelector();
+                        if (currentHorseId) {
+                            document.getElementById('horseSelector').value = currentHorseId;
+                            switchHorse();
+                        }
+                        
+                        alert('Data imported successfully!');
+                    } else {
+                        alert('Invalid file format. Please select a valid backup file.');
+                    }
+                } catch (error) {
+                    alert('Error importing data: ' + error.message);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = ''; // Reset file input
+        }
+    </script>
+</body>
+</html>
